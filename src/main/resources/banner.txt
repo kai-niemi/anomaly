@@ -1,0 +1,8 @@
+${AnsiColor.BRIGHT_YELLOW}
+┌─┐┌┐┌┌─┐┌┬┐┌─┐┬  ┬ ┬
+├─┤││││ ││││├─┤│  └┬┘
+┴ ┴┘└┘└─┘┴ ┴┴ ┴┴─┘ ┴
+Database Transaction Isolation Phenomena Visualizer
+${AnsiColor.BRIGHT_MAGENTA}${application.title}${application.formatted-version} powered by Spring Boot${spring-boot.formatted-version}
+${AnsiColor.BRIGHT_CYAN}Active profiles: ${AnsiColor.CYAN}${spring.profiles.active}
+${AnsiColor.BRIGHT_CYAN}   Database URL: ${AnsiColor.CYAN}${spring.datasource.url}${AnsiColor.DEFAULT}

@@ -1,0 +1,53 @@
+# Anomaly Application Configuration
+
+---
+spring:
+  config:
+    activate:
+      on-profile: crdb
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:26257/anomaly?sslmode=disable
+    username: root
+    password:
+anomaly:
+    init-file: classpath:db/create-crdb.sql
+
+---
+spring:
+  config:
+    activate:
+      on-profile: psql
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/anomaly?sslmode=disable
+    username: root
+    password: root
+anomaly:
+  init-file: classpath:db/create-psql.sql
+
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/anomaly
+    username: root
+    password:
+anomaly:
+  init-file: classpath:db/create-mysql.sql
+
+---
+spring:
+  config:
+    activate:
+      on-profile: oracle
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    url: jdbc:oracle:thin:@//localhost:1521/freepdb1
+    username: system
+    password: root
+anomaly:
+  init-file: classpath:db/create-oracle.sql

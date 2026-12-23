@@ -1,0 +1,25 @@
+package se.cloudneutral.anomaly.shell;
+
+import org.jline.utils.AttributedString;
+import org.jline.utils.AttributedStringBuilder;
+import org.jline.utils.AttributedStyle;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.shell.jline.PromptProvider;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ShellPromptProvider implements PromptProvider {
+    @Autowired
+    private Environment environment;
+
+    @Override
+    public AttributedString getPrompt() {
+        String profiles = String.join(",", environment.getActiveProfiles());
+        AttributedStringBuilder sb = new AttributedStringBuilder();
+        sb.append("anomaly (", AttributedStyle.DEFAULT.foreground(AttributedStyle.CYAN));
+        sb.append(profiles, AttributedStyle.DEFAULT.foreground(AttributedStyle.YELLOW).faintOff());
+        sb.append(")$ ", AttributedStyle.DEFAULT.foreground(AttributedStyle.CYAN));
+        return sb.toAttributedString();
+    }
+}

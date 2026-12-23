@@ -1,0 +1,45 @@
+########################
+# Spring boot properties
+# http://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html
+########################
+spring:
+  config:
+    import: optional:file:./config
+  output:
+    ansi:
+      enabled: ALWAYS
+  profiles:
+    active: psql
+  #############################
+  shell:
+    command:
+      version:
+        enabled: true
+        show-build-name: true
+        show-git-branch: true
+      script:
+        enabled: true
+    interactive:
+      enabled: true
+    history:
+      name: .log/anomaly.history
+  #############################
+  datasource:
+    hikari:
+      connection-test-query: SELECT 1
+      connection-timeout: 5000
+      validation-timeout: 5000
+      register-mbeans: false
+      initialization-fail-timeout: -1
+      maximum-pool-size: 128
+      minimum-idle: 0
+#############################
+logging:
+  pattern:
+    console: "%clr(%d{${LOG_DATEFORMAT_PATTERN:HH:mm:ss.SSS}}){faint} %clr(${LOG_LEVEL_PATTERN:%-5p}) [%-11t] %clr([%-36logger{35}]){cyan} %m%n${LOG_EXCEPTION_CONVERSION_WORD:%wEx}"
+    file: "%d{${LOG_DATEFORMAT_PATTERN:yyyy-MM-dd HH:mm:ss.SSS}} ${LOG_LEVEL_PATTERN:%5p} [%t] %logger{39} : %m%n${LOG_EXCEPTION_CONVERSION_WORD:%wEx}"
+  file:
+    name: .log/anomaly.log
+  logback:
+    rollingpolicy:
+      max-history: 3

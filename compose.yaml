@@ -1,0 +1,46 @@
+name: anomaly
+
+# CockroachDB for the crdb profile (localhost:26257, database anomaly) and the integration tests
+# (database anomaly_it). Only bound to 127.0.0.1. Start with scripts/docker-up.sh.
+#
+# betting-system publishes the same port: only one of the two stacks can run at a time.
+services:
+  cockroachdb:
+    image: cockroachdb/cockroach:v26.4.0
+    command: start-single-node --insecure
+    ports:
+      - "127.0.0.1:26257:26257"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - cockroach-data:/cockroach/cockroach-data
+    healthcheck:
+      test:
+        - CMD
+        - cockroach
+        - sql
+        - --insecure
+        - --host=localhost:26257
+        - --execute=SELECT 1
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  cockroach-init:
+    image: cockroachdb/cockroach:v26.4.0
+    profiles:
+      - init
+    depends_on:
+      cockroachdb:
+        condition: service_healthy
+    entrypoint: ["/cockroach/cockroach"]
+    command:
+      - sql
+      - --insecure
+      - --host=cockroachdb:26257
+      - --file=/scripts/init.sql
+    volumes:
+      - ./scripts/cockroach/init.sql:/scripts/init.sql:ro
+    restart: "no"
+
+volumes:
+  cockroach-data:
