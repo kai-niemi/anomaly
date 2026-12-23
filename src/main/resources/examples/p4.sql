@@ -1,23 +1,8 @@
---
--- Demo of CockroachDB serializable and read-committed isolation with lock promotion.
--- Subject is the P4 lost update anomaly.
---
-
--- Setup
--- drop table account;
-create table account
-(
-    id             int            not null default unordered_unique_rowid(),
-    balance        numeric(19, 2) not null,
-
-    primary key (id)
-);
-
 -- Run between each test
 delete from account where 1=1;
-insert into account (id, balance)
-values (1,  100.00),
-       (2,  200.00);
+insert into account (id, type, balance)
+values (1,  'asset',100.00),
+       (2,  'asset',200.00);
 
 --
 -- Test cases

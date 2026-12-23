@@ -493,15 +493,9 @@ contention, this can result in frequent deadlocks and retries.
 For the following manual examples, assume a simplified account schema and initial data:
 
 ```sql
-create table account (
-  id       int            not null,
-  balance  numeric(19, 2) not null,
-  primary key (id)
-);
-
 -- Run between each test
 delete from account where 1=1;
-insert into account (id, balance) values (1, 100.00), (2,  200.00);
+insert into account (id, type, balance) values (1, 'asset', 100.00), (2, 'asset', 200.00);
 ```
 
 CockroachDB "serializable" prevents Lost Update (P4):
