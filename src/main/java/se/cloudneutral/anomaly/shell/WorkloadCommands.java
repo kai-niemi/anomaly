@@ -74,7 +74,8 @@ public class WorkloadCommands {
             description = "Start non-repeatable/fuzzy read (P2) workload",
             availabilityProvider = "workloadIdle")
     public void nonRepeatableRead(
-            @Option(description = "database isolation level", defaultValue = "read_committed") IsolationLevel isolationLevel,
+            @Option(description = "database isolation level", defaultValue = "read_committed")
+            IsolationLevel isolationLevel,
             @Option(description = "application locking strategy", defaultValue = "none") LockType lockType,
             @Option(description = "read/write ratio", defaultValue = ".9") double readWriteRatio,
             @Option(description = "retry jitter", defaultValue = "false") boolean retryJitter,

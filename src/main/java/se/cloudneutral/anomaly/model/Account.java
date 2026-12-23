@@ -72,10 +72,10 @@ public class Account {
     @Override
     public String toString() {
         return "Account{" +
-                "id=" + id +
-                ", version=" + version +
-                ", balance=" + balance +
-                '}';
+               "id=" + id +
+               ", version=" + version +
+               ", balance=" + balance +
+               '}';
     }
 
     public static class Id {
@@ -128,9 +128,9 @@ public class Account {
         @Override
         public String toString() {
             return "Id{" +
-                    "id=" + id +
-                    ", type=" + type +
-                    '}';
+                   "id=" + id +
+                   ", type=" + type +
+                   '}';
         }
     }
 }
