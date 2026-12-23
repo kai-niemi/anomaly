@@ -51,13 +51,12 @@ public class DataSourceConfiguration {
     }
 
     private DataSource loggingProxy(DataSource dataSource) {
-        final Formatter formatterBasic = FormatStyle.BASIC.getFormatter();
         final Formatter formatterHighlight = FormatStyle.HIGHLIGHT.getFormatter();
 
         DefaultQueryLogEntryCreator creator = new DefaultQueryLogEntryCreator() {
             @Override
             protected String formatQuery(String query) {
-                return formatterHighlight.format(formatterBasic.format(query));
+                return formatterHighlight.format(query);
             }
         };
         creator.setMultiline(true);
@@ -67,7 +66,6 @@ public class DataSourceConfiguration {
         listener.setLogLevel(SLF4JLogLevel.TRACE);
         listener.setQueryLogEntryCreator(creator);
         listener.setWriteConnectionId(true);
-        listener.setWriteIsolation(true);
 
         return ProxyDataSourceBuilder
                 .create(dataSource)
