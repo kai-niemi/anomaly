@@ -19,7 +19,6 @@ import se.cloudneutral.anomaly.model.LockType;
 import se.cloudneutral.anomaly.model.Settings;
 import se.cloudneutral.anomaly.repository.AccountRepository;
 import se.cloudneutral.anomaly.transaction.TransactionWrapper;
-import se.cloudneutral.anomaly.util.AnsiConsole;
 import se.cloudneutral.anomaly.util.AsciiArt;
 import static se.cloudneutral.anomaly.util.RandomData.selectRandom;
 
@@ -49,12 +48,14 @@ public class ReadSkew extends AbstractAnomalyWorkload {
     }
 
     @Override
-    public void prepare(AnsiConsole console) {
+    public Preparation prepare() {
         accountSelection = accountRepository.findAccounts(settings.getSelection(), settings.isRandomSelection());
         if (accountSelection.isEmpty()) {
             throw new InitializationException("No accounts found!");
         }
-        console.green("Account selection: %s".formatted(accountSelection.size()));
+        return Preparation.withDetails(List.of(
+                "Account selection: %s".formatted(accountSelection.size())
+        ));
     }
 
     @Override
@@ -108,26 +109,24 @@ public class ReadSkew extends AbstractAnomalyWorkload {
     }
 
     @Override
-    public Verification verify(AnsiConsole console) {
-        console.green("Reads: %d".formatted(reads.get()));
-        console.green("Writes: %d".formatted(writes.get()));
+    public Verification verify() {
+        List<String> details = new ArrayList<>();
+        details.add("Reads: %d".formatted(reads.get()));
+        details.add("Writes: %d".formatted(writes.get()));
 
-        if (discrepancies.isEmpty()) {
-            console.green("No account balance discrepancies %s".formatted(AsciiArt.happy()));
-            console.green("To observe anomalies, try read-committed without locking and "
-                          + "narrowed account selection");
-            return Verification.consistent("No inconsistent tuple sums in %d reads".formatted(reads.get()));
-        } else {
-            discrepancies
-                    .stream()
+        if (!discrepancies.isEmpty()) {
+            discrepancies.stream()
                     .limit(10)
-                    .forEach(tuple -> console.red(
+                    .forEach(tuple -> details.add(
                             "Observed inconsistent sum for account tuple id: %s (%,.2f) - expected %,.2f"
                                     .formatted(tuple.getFirst(), tuple.getSecond(), TUPLE_SUM)));
-            console.red("Total of %d account balance discrepancies (listing top 10): %s"
-                    .formatted(discrepancies.size(), AsciiArt.flipTableRoughly()));
-            return new Verification(discrepancies.size(), "%d reads saw an inconsistent tuple sum"
-                    .formatted(discrepancies.size()));
+        } else {
+            details.add("You are good! %s - No account balance discrepancies".formatted(AsciiArt.happy()));
+            details.add("To observe anomalies, try read-committed without locking and "
+                        + "narrowed account selection");
         }
+
+        return Verification.withDetails(discrepancies.size(), "%d accounts observed balance discrepancies"
+                .formatted(discrepancies.size()), details);
     }
 }

@@ -18,7 +18,6 @@ import se.cloudneutral.anomaly.model.Account;
 import se.cloudneutral.anomaly.model.Settings;
 import se.cloudneutral.anomaly.repository.AccountRepository;
 import se.cloudneutral.anomaly.transaction.TransactionWrapper;
-import se.cloudneutral.anomaly.util.AnsiConsole;
 import se.cloudneutral.anomaly.util.AsciiArt;
 import se.cloudneutral.anomaly.util.RandomData;
 
@@ -51,12 +50,14 @@ public class PhantomRead extends AbstractAnomalyWorkload {
     }
 
     @Override
-    public void prepare(AnsiConsole console) {
+    public Preparation prepare() {
         accountSelection = accountRepository.findAccounts(settings.getSelection(), settings.isRandomSelection());
         if (accountSelection.isEmpty()) {
             throw new InitializationException("No accounts found!");
         }
-        console.green("Account selection: %s".formatted(accountSelection.size()));
+        return Preparation.withDetails(List.of(
+                "Account selection: %s".formatted(accountSelection.size())
+        ));
     }
 
     @Override
@@ -142,24 +143,23 @@ public class PhantomRead extends AbstractAnomalyWorkload {
     }
 
     @Override
-    public Verification verify(AnsiConsole console) {
-        anomalies.forEach((id, balances) ->
-                console.red("Observed phantom values for key %s: %s".formatted(id, balances)));
+    public Verification verify() {
+        List<String> details = new ArrayList<>();
+        details.add("Total Selects: %d".formatted(selects.get()));
+        details.add("Total Inserts: %d".formatted(inserts.get()));
+        details.add("Total Deletes: %d (%d rows)".formatted(deletes.get(), deletedRows.get()));
 
-        console.green("Total Selects: %d".formatted(selects.get()));
-        console.green("Total Inserts: %d".formatted(inserts.get()));
-        console.green("Total Deletes: %d (%d rows)".formatted(deletes.get(), deletedRows.get()));
-
-        if (anomalies.isEmpty()) {
-            console.green("You are good! %s".formatted(AsciiArt.happy()));
-            console.green("To observe anomalies, try read-committed without locking");
-            return Verification.consistent("No phantom reads in %d selects".formatted(selects.get()));
+        if (!anomalies.isEmpty()) {
+            anomalies.forEach((id, balances) ->
+                    details.add("Observed phantom values for key %s: %s".formatted(id, balances)));
+            details.add("To avoid anomalies, try repeatable-read or higher isolation");
+        } else {
+            details.add("You are good! %s".formatted(AsciiArt.happy()));
+            details.add("To observe anomalies, try read-committed without locking");
         }
-        console.red("Observed %d accounts returning phantom reads! %s"
-                .formatted(anomalies.size(), AsciiArt.flipTableRoughly()));
-        console.red("To avoid anomalies, try repeatable-read or higher isolation");
-        return new Verification(anomalies.size(), "%d accounts returned phantom reads"
-                .formatted(anomalies.size()));
+
+        return Verification.withDetails(anomalies.size(), "%d accounts returned phantom reads"
+                .formatted(anomalies.size()), details);
     }
 }
 

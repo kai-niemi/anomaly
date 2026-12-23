@@ -14,7 +14,6 @@ import se.cloudneutral.anomaly.model.Account;
 import se.cloudneutral.anomaly.model.Settings;
 import se.cloudneutral.anomaly.repository.AccountRepository;
 import se.cloudneutral.anomaly.transaction.TransactionWrapper;
-import se.cloudneutral.anomaly.util.AnsiConsole;
 import se.cloudneutral.anomaly.util.AsciiArt;
 import static se.cloudneutral.anomaly.util.RandomData.selectRandomUnique;
 
@@ -29,7 +28,7 @@ public class LostUpdate extends AbstractAnomalyWorkload {
     }
 
     @Override
-    public void prepare(AnsiConsole console) {
+    public Preparation prepare() {
         initialBalance = accountRepository.sumTotalBalance();
 
         accountSelection = accountRepository.findAccounts(settings.getSelection(), settings.isRandomSelection());
@@ -37,8 +36,10 @@ public class LostUpdate extends AbstractAnomalyWorkload {
             throw new InitializationException("No accounts found!");
         }
 
-        console.green("Initial balance: %s".formatted(initialBalance));
-        console.green("Account selection: %s".formatted(accountSelection.size()));
+        return Preparation.withDetails(List.of(
+                "Initial balance: %s".formatted(initialBalance),
+                "Account selection: %s".formatted(accountSelection.size())
+        ));
     }
 
     @Override
@@ -100,24 +101,26 @@ public class LostUpdate extends AbstractAnomalyWorkload {
     }
 
     @Override
-    public Verification verify(AnsiConsole console) {
+    public Verification verify() {
         BigDecimal finalBalance = accountRepository.sumTotalBalance();
 
-        console.green("Initial total balance: %s".formatted(initialBalance));
-        console.green("Final total balance: %s".formatted(finalBalance));
+        List<String> details = new ArrayList<>();
+        details.add("Initial total balance: %s".formatted(initialBalance));
+        details.add("Final total balance: %s".formatted(finalBalance));
 
         if (initialBalance.compareTo(finalBalance) != 0) {
             // A lost update can overwrite a debit or a credit, so the total can move either way
-            console.red("%s != %s %s"
-                    .formatted(initialBalance, finalBalance, AsciiArt.flipTableRoughly()));
-            console.red(("Total balance changed by %s due to lost updates! You may want to reconsider "
-                         + "your isolation level (or use locking)")
+            details.add(("Total balance changed by %s due to lost updates!")
                     .formatted(finalBalance.subtract(initialBalance).toPlainString()));
-            return new Verification(1, "Total balance changed by %s"
-                    .formatted(finalBalance.subtract(initialBalance).toPlainString()));
+            details.add("Increase isolation level or use locking to prevent this!");
+            return Verification.withDetails(1, "Total balance changed by %s"
+                    .formatted(finalBalance.subtract(initialBalance).toPlainString()), details);
         }
-        console.green("You are good! %s".formatted(AsciiArt.happy()));
-        console.green("To observe anomalies, try read-committed without locking");
-        return Verification.consistent("Total balance unchanged: %s".formatted(finalBalance));
+
+        details.add("%s == %s %s".formatted(initialBalance, finalBalance, AsciiArt.happy()));
+        details.add("You are good! %s".formatted(AsciiArt.happy()));
+        details.add("To observe anomalies, try read-committed without locking");
+
+        return Verification.withDetails(0, "Total balance unchanged: %s".formatted(finalBalance), details);
     }
 }

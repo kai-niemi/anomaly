@@ -5,16 +5,15 @@ import java.util.concurrent.CompletionException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Bean;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.shell.core.command.annotation.Command;
 import org.springframework.shell.core.command.annotation.CommandGroup;
 import org.springframework.shell.core.command.annotation.Option;
-import org.springframework.context.annotation.Bean;
 import org.springframework.shell.core.command.availability.Availability;
 import org.springframework.shell.core.command.availability.AvailabilityProvider;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.core.NestedExceptionUtils;
 import org.springframework.util.Assert;
 
 import se.cloudneutral.anomaly.model.IsolationLevel;
@@ -70,7 +69,10 @@ public class WorkloadCommands {
         return this::isActive;
     }
 
-    @Command(name = "non-repeatable-read", alias = {"p2"}, description = "Start non-repeatable/fuzzy read (P2) workload", availabilityProvider = "workloadIdle")
+    @Command(name = "non-repeatable-read",
+            alias = {"p2"},
+            description = "Start non-repeatable/fuzzy read (P2) workload",
+            availabilityProvider = "workloadIdle")
     public void nonRepeatableRead(
             @Option(description = "database isolation level", defaultValue = "read_committed") IsolationLevel isolationLevel,
             @Option(description = "application locking strategy", defaultValue = "none") LockType lockType,
@@ -100,9 +102,13 @@ public class WorkloadCommands {
                 .setWorkers(workers));
     }
 
-    @Command(name = "phantom-read", alias = {"p3"}, description = "Start phantom read (P3) workload", availabilityProvider = "workloadIdle")
+    @Command(name = "phantom-read",
+            alias = {"p3"},
+            description = "Start phantom read (P3) workload",
+            availabilityProvider = "workloadIdle")
     public void phantomRead(
-            @Option(description = "database isolation level", defaultValue = "read_committed") IsolationLevel isolationLevel,
+            @Option(description = "database isolation level", defaultValue = "read_committed")
+            IsolationLevel isolationLevel,
             @Option(description = "application locking strategy", defaultValue = "none") LockType lockType,
             @Option(description = "read/write ratio", defaultValue = ".9") double readWriteRatio,
             @Option(description = "retry jitter", defaultValue = "false") boolean retryJitter,
@@ -130,9 +136,13 @@ public class WorkloadCommands {
                 .setWorkers(workers));
     }
 
-    @Command(name = "lost-update", alias = {"p4"}, description = "Start lost update (P4) workload", availabilityProvider = "workloadIdle")
+    @Command(name = "lost-update",
+            alias = {"p4"},
+            description = "Start lost update (P4) workload",
+            availabilityProvider = "workloadIdle")
     public void lostUpdate(
-            @Option(description = "database isolation level", defaultValue = "read_committed") IsolationLevel isolationLevel,
+            @Option(description = "database isolation level", defaultValue = "read_committed")
+            IsolationLevel isolationLevel,
             @Option(description = "application locking strategy", defaultValue = "none") LockType lockType,
             @Option(description = "contention level", defaultValue = "2") int contentionLevel,
             @Option(description = "retry jitter", defaultValue = "false") boolean retryJitter,
@@ -160,9 +170,13 @@ public class WorkloadCommands {
                 .setWorkers(workers));
     }
 
-    @Command(name = "read-skew", alias = {"a5a"}, description = "Start read skew (A5A) workload", availabilityProvider = "workloadIdle")
+    @Command(name = "read-skew",
+            alias = {"a5a"},
+            description = "Start read skew (A5A) workload",
+            availabilityProvider = "workloadIdle")
     public void readSkew(
-            @Option(description = "database isolation level", defaultValue = "read_committed") IsolationLevel isolationLevel,
+            @Option(description = "database isolation level", defaultValue = "read_committed")
+            IsolationLevel isolationLevel,
             @Option(description = "application locking strategy", defaultValue = "none") LockType lockType,
             @Option(description = "retry jitter", defaultValue = "false") boolean retryJitter,
             @Option(description = "random selection", defaultValue = "true") boolean randomSelection,
@@ -188,9 +202,13 @@ public class WorkloadCommands {
                 .setWorkers(workers));
     }
 
-    @Command(name = "write-skew", alias = {"a5b"}, description = "Start write skew (A5B) workload", availabilityProvider = "workloadIdle")
+    @Command(name = "write-skew",
+            alias = {"a5b"},
+            description = "Start write skew (A5B) workload",
+            availabilityProvider = "workloadIdle")
     public void writeSkew(
-            @Option(description = "database isolation level", defaultValue = "read_committed") IsolationLevel isolationLevel,
+            @Option(description = "database isolation level", defaultValue = "read_committed")
+            IsolationLevel isolationLevel,
             @Option(description = "application locking strategy", defaultValue = "none") LockType lockType,
             @Option(description = "retry jitter", defaultValue = "false") boolean retryJitter,
             @Option(description = "random selection", defaultValue = "true") boolean randomSelection,
@@ -216,7 +234,10 @@ public class WorkloadCommands {
                 .setWorkers(workers));
     }
 
-    @Command(name = "cancel", alias = {"x"}, description = "Cancel workload", availabilityProvider = "workloadActive")
+    @Command(name = "cancel",
+            alias = {"x"},
+            description = "Cancel workload",
+            availabilityProvider = "workloadActive")
     public void cancel() {
         Assert.isTrue(isActive().isAvailable(), "not active");
         workloadRunner.cancelAndWait();

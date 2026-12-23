@@ -20,7 +20,6 @@ import se.cloudneutral.anomaly.model.Account;
 import se.cloudneutral.anomaly.model.Settings;
 import se.cloudneutral.anomaly.repository.AccountRepository;
 import se.cloudneutral.anomaly.transaction.TransactionWrapper;
-import se.cloudneutral.anomaly.util.AnsiConsole;
 import se.cloudneutral.anomaly.util.AsciiArt;
 
 @WorkloadTitle("P2 non-repeatable / fuzzy read anomaly")
@@ -42,12 +41,14 @@ public class NonRepeatableRead extends AbstractAnomalyWorkload {
     }
 
     @Override
-    public void prepare(AnsiConsole console) {
+    public Preparation prepare() {
         accountSelection = accountRepository.findAccounts(settings.getSelection(), settings.isRandomSelection());
         if (accountSelection.isEmpty()) {
             throw new InitializationException("No accounts found!");
         }
-        console.green("Account selection: %s".formatted(accountSelection.size()));
+        return Preparation.withDetails(List.of(
+                "Account selection: %s".formatted(accountSelection.size())
+        ));
     }
 
     @Override
@@ -118,24 +119,22 @@ public class NonRepeatableRead extends AbstractAnomalyWorkload {
     }
 
     @Override
-    public Verification verify(AnsiConsole console) {
-        anomalies.forEach((id, balances) ->
-                console.red("Observed non-repeatable values for key %s: %s".formatted(id, balances)));
+    public Verification verify() {
+        List<String> deteils = new ArrayList<>();
+        deteils.add("Total reads: %d".formatted(reads.get()));
+        deteils.add("Total writes: %d".formatted(writes.get()));
 
-        console.green("Total reads: %d".formatted(reads.get()));
-        console.green("Total writes: %d".formatted(writes.get()));
-
-        if (anomalies.isEmpty()) {
-            console.green("You are good! %s".formatted(AsciiArt.happy()));
-            console.green("To observe anomalies, try read-committed without locking");
-            return Verification.consistent("No non-repeatable reads in %d reads".formatted(reads.get()));
+        if (!anomalies.isEmpty()) {
+            anomalies.forEach((id, balances) ->
+                    deteils.add("Observed non-repeatable values for key %s: %s".formatted(id, balances)));
+            deteils.add("To avoid anomalies, try read-committed with for-share locking or higher isolation");
+        } else {
+            deteils.add("You are good! %s".formatted(AsciiArt.happy()));
+            deteils.add("To observe anomalies, try read-committed without locking");
         }
-        console.red("Observed %d accounts returning non-repeatable reads! %s"
-                .formatted(anomalies.size(), AsciiArt.flipTableRoughly()));
-        console.red(
-                "To avoid anomalies, try read-committed with for-share locking or higher isolation");
-        return new Verification(anomalies.size(), "%d accounts returned non-repeatable reads"
-                .formatted(anomalies.size()));
+
+        return Verification.withDetails(anomalies.size(), "%d accounts returned non-repeatable reads"
+                .formatted(anomalies.size()), deteils);
     }
 }
 

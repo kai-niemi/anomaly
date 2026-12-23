@@ -116,7 +116,7 @@ public class WorkloadRunner {
             console.green("Skip data init");
         }
 
-        anomalyWorkload.prepare(console);
+        anomalyWorkload.prepare().details().forEach(s -> console.yellow(s));
     }
 
     public Metrics executeAndWait(AnomalyWorkload anomalyWorkload, Settings settings) {

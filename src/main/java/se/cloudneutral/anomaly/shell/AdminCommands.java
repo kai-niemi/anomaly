@@ -40,7 +40,7 @@ public class AdminCommands {
             logger.setLevel(Level.TRACE);
             return true;
         } else {
-            logger.setLevel(Level.DEBUG);
+            logger.setLevel(Level.INFO);
             return false;
         }
     }

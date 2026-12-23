@@ -222,6 +222,6 @@ class AnomalyMatrixTest {
                 .build();
         workloadRunner.prepareWorkload(workload, settings);
         Metrics metrics = workloadRunner.executeAndWait(workload, settings);
-        return new Outcome(metrics, workload.verify(console));
+        return new Outcome(metrics, workload.verify());
     }
 }

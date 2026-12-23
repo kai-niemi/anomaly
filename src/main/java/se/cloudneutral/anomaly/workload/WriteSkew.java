@@ -15,7 +15,6 @@ import se.cloudneutral.anomaly.model.LockType;
 import se.cloudneutral.anomaly.model.Settings;
 import se.cloudneutral.anomaly.repository.AccountRepository;
 import se.cloudneutral.anomaly.transaction.TransactionWrapper;
-import se.cloudneutral.anomaly.util.AnsiConsole;
 import se.cloudneutral.anomaly.util.AsciiArt;
 import static se.cloudneutral.anomaly.util.RandomData.selectRandom;
 
@@ -32,13 +31,14 @@ public class WriteSkew extends AbstractAnomalyWorkload {
     }
 
     @Override
-    public void prepare(AnsiConsole console) {
+    public Preparation prepare() {
         accountSelection = accountRepository.findAccounts(settings.getSelection(), settings.isRandomSelection());
         if (accountSelection.isEmpty()) {
             throw new InitializationException("No accounts found!");
         }
-
-        console.green("Account selection: %s".formatted(accountSelection.size()));
+        return Preparation.withDetails(List.of(
+                "Account selection: %s".formatted(accountSelection.size())
+        ));
     }
 
     @Override
@@ -93,32 +93,33 @@ public class WriteSkew extends AbstractAnomalyWorkload {
     }
 
     @Override
-    public Verification verify(AnsiConsole console) {
-        console.green("Updates Accepted: %d".formatted(accept.get()));
-        console.green("Updates Rejected: %d".formatted(reject.get()));
+    public Verification verify() {
+        List<String> details = new ArrayList<>();
+        details.add("Updates Accepted: %d".formatted(accept.get()));
+        details.add("Updates Rejected: %d".formatted(reject.get()));
 
         AtomicInteger negativeAccounts = new AtomicInteger();
         AtomicReference<BigDecimal> total = new AtomicReference<>(BigDecimal.ZERO);
 
         accountRepository.findNegativeBalances(pair -> {
-            console.red("Negative balance for account tuple id: %s (%,f)"
+            details.add("Negative balance for account tuple id: %s (%,f)"
                     .formatted(pair.getFirst(), pair.getSecond()));
             negativeAccounts.incrementAndGet();
             total.set(total.get().add(pair.getSecond()));
         });
 
         if (negativeAccounts.get() > 0) {
-            console.red("You have %d account tuples with a negative total balance! %s"
+            details.add("You have %d account tuples with a negative total balance! %s"
                     .formatted(negativeAccounts.get(), AsciiArt.flipTableRoughly()));
-            console.red("You just lost %s and may want to reconsider your isolation level!! (or use locking) %s"
+            details.add("You lost %s and may want to reconsider your isolation level!! (or use locking) %s"
                     .formatted(total.get(), AsciiArt.flipTableRoughly()));
-            return new Verification(negativeAccounts.get(), "%d account tuples with a negative total (%s)"
-                    .formatted(negativeAccounts.get(), total.get()));
+        } else {
+            details.add("You are good! %s".formatted(AsciiArt.happy()));
+            details.add("To observe anomalies, try read-committed without "
+                        + "locking and narrow account selection");
         }
-        console.green("You are good! %s".formatted(AsciiArt.happy()));
-        console.green("To observe anomalies, try read-committed without "
-                      + "locking and narrow account selection");
-        return Verification.consistent("No negative account tuples (%d accepted, %d rejected)"
-                .formatted(accept.get(), reject.get()));
+
+        return Verification.withDetails(negativeAccounts.get(), "%d account tuples with a negative total (%s)"
+                .formatted(negativeAccounts.get(), total.get()), details);
     }
 }
